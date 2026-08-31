@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>世界國旗閃卡 · World Flags Passport</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1b2a41;
+    --ink-2:#233752;
+    --paper:#f6f1e7;
+    --paper-2:#efe7d6;
+    --stamp:#b23a2e;
+    --brass:#c9a227;
+    --teal:#3e6b63;
+    --grey:#7c8798;
+    --line: rgba(27,42,65,0.14);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 15% 10%, rgba(201,162,39,0.10), transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(62,107,99,0.14), transparent 45%),
+      var(--ink);
+    color:var(--paper);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:28px 16px 60px;
+  }
+  .brand{
+    text-align:center;
+    margin-bottom:6px;
+  }
+  .brand .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.28em;
+    color:var(--brass);
+    text-transform:uppercase;
+  }
+  .brand h1{
+    font-family:'Fraunces',serif;
+    font-weight:700;
+    font-size:clamp(28px,6vw,42px);
+    margin:6px 0 2px;
+    letter-spacing:0.01em;
+  }
+  .brand h1 .zh{ color:var(--paper); }
+  .brand h1 .en{
+    display:block;
+    font-size:0.38em;
+    font-weight:600;
+    letter-spacing:0.32em;
+    text-transform:uppercase;
+    color:var(--grey);
+    margin-top:6px;
+  }
+  .divider{
+    width:64px; height:2px; background:var(--brass); margin:14px auto 22px; opacity:0.7;
+  }
+
+  /* mode + progress bar */
+  .toolbar{
+    width:100%; max-width:460px;
+    display:flex; align-items:center; justify-content:space-between;
+    gap:10px; margin-bottom:14px;
+  }
+  .segmented{
+    display:flex; background:var(--ink-2); border:1px solid var(--line); border-radius:999px; padding:3px;
+  }
+  .segmented button{
+    border:none; background:transparent; color:var(--grey);
+    font-family:'Inter',sans-serif; font-weight:600; font-size:13px;
+    padding:7px 16px; border-radius:999px; cursor:pointer; transition:all .2s ease;
+  }
+  .segmented button.active{ background:var(--brass); color:var(--ink); }
+
+  .stampcount{
+    font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--brass);
+    display:flex; align-items:center; gap:6px; white-space:nowrap;
+  }
+  .stampcount .dot{ width:6px;height:6px;border-radius:50%;background:var(--stamp); }
+
+  /* audio toggle */
+  .audio-bar{
+    width:100%; max-width:460px;
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    flex-wrap:wrap; margin-bottom:18px; text-align:center;
+  }
+  .audio-toggle{
+    display:flex; align-items:center; gap:8px;
+    font-family:'Inter',sans-serif; font-size:12.5px; font-weight:600;
+    padding:7px 14px 7px 8px; border-radius:999px; border:1px solid var(--line);
+    background:rgba(255,255,255,0.03); color:var(--paper); cursor:pointer;
+    transition:all .2s ease;
+  }
+  .audio-toggle:hover{ border-color:var(--brass); }
+  .audio-toggle .switch{
+    position:relative; width:34px; height:19px; border-radius:999px; flex:0 0 auto;
+    background:var(--grey); transition:background .2s ease;
+  }
+  .audio-toggle .switch::after{
+    content:""; position:absolute; top:2px; left:2px; width:15px; height:15px;
+    border-radius:50%; background:var(--paper); transition:transform .2s ease;
+  }
+  .audio-toggle.on .switch{ background:var(--teal); }
+  .audio-toggle.on .switch::after{ transform:translateX(15px); }
+  .audio-toggle[disabled]{ opacity:0.4; cursor:not-allowed; }
+  .voice-note{
+    font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--grey);
+  }
+
+  /* cloud sync */
+  .sync-bar{
+    width:100%; max-width:460px;
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    flex-wrap:wrap; margin-bottom:16px; text-align:center;
+  }
+  .sync-toggle{
+    font-family:'Inter',sans-serif; font-size:12.5px; font-weight:600;
+    padding:7px 14px; border-radius:999px; border:1px solid var(--line);
+    background:rgba(255,255,255,0.03); color:var(--paper); cursor:pointer; transition:all .2s ease;
+  }
+  .sync-toggle:hover{ border-color:var(--brass); }
+  .sync-status{
+    font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--grey);
+  }
+  .sync-panel{
+    width:100%; max-width:460px;
+    display:flex; flex-direction:column; gap:10px;
+    background:var(--ink-2); border:1px solid var(--line); border-radius:14px;
+    padding:16px; margin-bottom:16px;
+  }
+  .sync-panel label{
+    display:flex; flex-direction:column; gap:5px;
+    font-family:'Inter',sans-serif; font-size:12px; font-weight:600; color:var(--grey);
+  }
+  .sync-panel input{
+    font-family:'JetBrains Mono',monospace; font-size:12.5px;
+    padding:9px 11px; border-radius:8px; border:1px solid var(--line);
+    background:var(--ink); color:var(--paper);
+  }
+  .sync-panel input:focus-visible{ outline:2px solid var(--brass); outline-offset:1px; }
+  .sync-panel-note{
+    font-family:'Inter',sans-serif; font-size:11px; color:var(--grey); line-height:1.5;
+  }
+  .sync-panel-actions{ display:flex; gap:10px; flex-wrap:wrap; }
+  .sync-panel-actions button{
+    font-family:'Inter',sans-serif; font-weight:600; font-size:12.5px;
+    padding:9px 16px; border-radius:999px; cursor:pointer; transition:all .2s ease;
+  }
+  #syncSaveBtn{ border:1px solid var(--brass); background:var(--brass); color:var(--ink); }
+  #syncSaveBtn:hover{ opacity:0.88; }
+  #syncDisconnectBtn{ border:1px solid var(--line); background:transparent; color:var(--grey); }
+  #syncDisconnectBtn:hover{ border-color:var(--stamp); color:var(--stamp); }
+
+  /* region chips */
+  .chips{
+    width:100%; max-width:460px;
+    display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; margin-bottom:20px;
+    scrollbar-width:none;
+  }
+  .chips::-webkit-scrollbar{ display:none; }
+  .chip{
+    flex:0 0 auto;
+    font-family:'Inter',sans-serif; font-size:12.5px; font-weight:600;
+    padding:6px 14px; border-radius:999px; border:1px solid var(--line);
+    background:rgba(255,255,255,0.03); color:var(--paper); cursor:pointer; white-space:nowrap;
+    transition:all .2s ease;
+  }
+  .chip.active{ background:var(--teal); border-color:var(--teal); color:#fff; }
+
+  /* card */
+  .stage{
+    width:100%; max-width:380px;
+    perspective:1400px;
+    margin-bottom:22px;
+  }
+  .card{
+    position:relative;
+    width:100%;
+    aspect-ratio: 3 / 4;
+    transform-style:preserve-3d;
+    -webkit-transform-style:preserve-3d;
+    transition:transform .55s cubic-bezier(.2,.8,.2,1);
+    cursor:pointer;
+  }
+  .card.flipped{ transform:rotateY(180deg); }
+  /* explicit visibility toggle as a fallback for engines that don't
+     reliably honor backface-visibility inside a sandboxed iframe */
+  .card:not(.flipped) .face.back{ visibility:hidden; }
+  .card.flipped .face.front{ visibility:hidden; }
+  .face{
+    position:absolute; inset:0;
+    backface-visibility:hidden;
+    -webkit-backface-visibility:hidden;
+    transform:rotateY(0deg);
+    border-radius:18px;
+    background:var(--paper);
+    color:var(--ink);
+    border:1px solid rgba(27,42,65,0.08);
+    box-shadow:0 18px 40px rgba(0,0,0,0.35), 0 2px 0 rgba(255,255,255,0.5) inset;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:26px;
+    overflow:hidden;
+  }
+  /* the back face is pre-rotated 180deg so that once the card itself
+     rotates 180deg, the back face's net rotation is 0deg (facing the
+     viewer, right-reading text) instead of also facing away */
+  .face.back{ transform:rotateY(180deg); }
+  /* perforated ticket edge */
+  .face::before, .face::after{
+    content:"";
+    position:absolute; top:0; bottom:0; width:14px;
+    background-image: radial-gradient(circle, var(--ink) 4px, transparent 4.2px);
+    background-size: 14px 22px;
+    background-repeat: repeat-y;
+    opacity:0.55;
+  }
+  .face::before{ left:-1px; }
+  .face::after{ right:-1px; transform:scaleX(-1); }
+
+  .region-tab{
+    position:absolute; top:16px; left:16px;
+    font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:0.1em;
+    text-transform:uppercase; color:#fff; background:var(--teal);
+    padding:4px 9px; border-radius:6px;
+  }
+  .idx-tab{
+    position:absolute; top:16px; right:16px;
+    font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--grey);
+  }
+
+  .flag-wrap{
+    font-size:96px; line-height:1;
+    filter:drop-shadow(0 8px 14px rgba(0,0,0,0.18));
+    margin-bottom:6px;
+  }
+  .flag-wrap img.emoji{ width:104px; height:104px; }
+  .front .hint{
+    font-family:'Inter',sans-serif; font-size:12px; color:var(--grey); margin-top:18px;
+    letter-spacing:0.05em;
+  }
+
+  .back .flag-small img.emoji{ width:52px; height:52px; }
+  .back .flag-small{ font-size:44px; margin-bottom:10px; }
+  .zh-name{
+    font-family:'Fraunces',serif; font-weight:700; font-size:30px; text-align:center; margin:2px 0 4px;
+  }
+  .en-name-row{ display:flex; align-items:center; justify-content:center; gap:8px; }
+  .en-name{
+    font-family:'Inter',sans-serif; font-weight:600; font-size:14px; letter-spacing:0.14em;
+    text-transform:uppercase; color:var(--teal); text-align:center;
+  }
+  .card-speak-btn{
+    width:30px; height:30px; border-radius:50%; border:1px solid var(--teal); flex:0 0 auto;
+    background:transparent; color:var(--teal); font-size:14px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; transition:all .2s ease;
+  }
+  .card-speak-btn:hover{ background:var(--teal); color:#fff; }
+  .card-speak-btn[disabled]{ opacity:0.3; cursor:not-allowed; background:transparent; color:var(--teal); }
+  .capital-row{
+    display:flex; flex-direction:column; align-items:center; gap:3px;
+    margin-top:10px; font-family:'Inter',sans-serif; text-align:center;
+  }
+  .capital-main{ display:flex; align-items:baseline; justify-content:center; gap:6px; }
+  .capital-label{
+    font-size:10.5px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--grey);
+  }
+  .capital-name{
+    font-size:13px; font-weight:600; color:var(--ink);
+  }
+  .capital-note{
+    font-size:10px; font-style:italic; color:var(--grey); line-height:1.5; max-width:260px;
+  }
+  .code{
+    font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--grey); margin-top:14px;
+  }
+
+  .stamp-mark{
+    position:absolute; bottom:20px; right:20px;
+    width:74px; height:74px; border-radius:50%;
+    border:3px solid var(--stamp); color:var(--stamp);
+    display:flex; align-items:center; justify-content:center; text-align:center;
+    font-family:'JetBrains Mono',monospace; font-weight:700; font-size:9.5px; letter-spacing:0.06em;
+    transform:rotate(-14deg); opacity:0; transition:opacity .3s ease;
+    text-transform:uppercase;
+  }
+  .stamp-mark.show{ opacity:0.88; }
+
+  /* controls */
+  .controls{ display:flex; align-items:center; gap:16px; margin-bottom:8px; }
+  .ctrl-btn{
+    width:46px; height:46px; border-radius:50%; border:1px solid var(--line);
+    background:var(--ink-2); color:var(--paper); font-size:18px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; transition:all .2s ease;
+  }
+  .ctrl-btn:hover{ background:var(--brass); color:var(--ink); }
+  .mark-btn{
+    font-family:'Inter',sans-serif; font-weight:600; font-size:13px;
+    padding:10px 20px; border-radius:999px; border:1px solid var(--brass);
+    background:transparent; color:var(--brass); cursor:pointer; transition:all .2s ease;
+  }
+  .mark-btn.done{ background:var(--brass); color:var(--ink); }
+  .shuffle-btn{
+    font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--grey);
+    background:none; border:none; cursor:pointer; margin-top:10px; letter-spacing:0.06em;
+  }
+  .shuffle-btn:hover{ color:var(--brass); }
+
+  /* quiz mode */
+  .quiz-panel{
+    width:100%; max-width:380px;
+    display:flex; flex-direction:column; gap:10px; margin-top:6px;
+  }
+  .quiz-option{
+    font-family:'Inter',sans-serif; font-size:14px; font-weight:600;
+    padding:13px 16px; border-radius:12px; border:1px solid var(--line);
+    background:var(--ink-2); color:var(--paper); cursor:pointer; text-align:left;
+    transition:all .15s ease;
+  }
+  .quiz-option:hover{ border-color:var(--brass); }
+  .quiz-option.correct{ background:var(--teal); border-color:var(--teal); color:#fff; }
+  .quiz-option.wrong{ background:var(--stamp); border-color:var(--stamp); color:#fff; }
+  .quiz-option[disabled]{ cursor:default; }
+  .quiz-score{
+    font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--brass); text-align:center; margin-top:10px;
+  }
+  .lang-toggle{
+    display:flex; gap:6px; justify-content:center; margin-bottom:14px;
+  }
+  .lang-toggle button{
+    font-family:'JetBrains Mono',monospace; font-size:11px; padding:5px 12px; border-radius:8px;
+    border:1px solid var(--line); background:transparent; color:var(--grey); cursor:pointer;
+  }
+  .lang-toggle button.active{ border-color:var(--brass); color:var(--brass); }
+
+  /* review mode (Anki-style spaced repetition) */
+  .review-stats{
+    width:100%; max-width:380px;
+    font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--grey);
+    text-align:center; margin-bottom:12px; font-variant-numeric: tabular-nums;
+  }
+  .review-empty{
+    width:100%; max-width:380px;
+    text-align:center; font-family:'Fraunces',serif; font-size:16px; line-height:1.7;
+    color:var(--paper); background:var(--ink-2); border:1px solid var(--line);
+    border-radius:16px; padding:32px 20px;
+  }
+
+  .hidden{ display:none !important; }
+
+  @media (prefers-reduced-motion: reduce){
+    .card{ transition:none; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="brand">
+    <div class="eyebrow">A Passport Through Flags</div>
+    <h1><span class="zh">世界國旗閃卡</span><span class="en">World Flags Flashcards</span></h1>
+  </div>
+  <div class="divider"></div>
+
+  <div class="toolbar">
+    <div class="segmented" id="modeSwitch">
+      <button class="active" data-mode="browse">瀏覽 Browse</button>
+      <button data-mode="review">測驗複習 Quiz Review</button>
+    </div>
+    <div class="stampcount"><span class="dot"></span><span id="stampCountLabel">0 / 0 蓋章</span></div>
+  </div>
+
+  <div class="audio-bar">
+    <button class="audio-toggle on" id="audioToggle" type="button" aria-pressed="true" title="切換英文發音功能（愛爾蘭腔）">
+      <span class="switch"></span>
+      <span id="audioLabelText">語音朗讀 Pronunciation：開 ON</span>
+    </button>
+    <span class="voice-note" id="audioVoiceNote">語音載入中…</span>
+  </div>
+
+  <div class="sync-bar">
+    <button class="sync-toggle" id="syncSettingsBtn" type="button">☁️ 同步設定 Sync settings</button>
+    <span class="sync-status" id="syncStatusNote">尚未連接雲端同步（僅存本機瀏覽器）</span>
+  </div>
+  <div class="sync-panel hidden" id="syncPanel">
+    <label>Supabase Project URL
+      <input type="text" id="supabaseUrlInput" placeholder="https://xxxxx.supabase.co" autocomplete="off">
+    </label>
+    <label>Supabase anon public key
+      <input type="text" id="supabaseKeyInput" placeholder="eyJhbGciOi..." autocomplete="off">
+    </label>
+    <label>同步碼 Sync code
+      <input type="text" id="syncCodeInput" placeholder="自訂一組代碼，例如 eru-2026" autocomplete="off">
+    </label>
+    <div class="sync-panel-note">在每台裝置輸入同一組 Supabase 資訊與同步碼，複習進度就會同步。設定方式見 README.md。</div>
+    <div class="sync-panel-actions">
+      <button id="syncSaveBtn" type="button">儲存並連線 Save &amp; connect</button>
+      <button id="syncDisconnectBtn" type="button">中斷同步（改用本機）</button>
+    </div>
+  </div>
+
+  <div class="chips" id="regionChips"></div>
+
+  <!-- BROWSE MODE -->
+  <div id="browseView">
+    <div class="stage">
+      <div class="card" id="flashcard">
+        <div class="face front">
+          <div class="region-tab" id="regionTabFront">ASIA</div>
+          <div class="idx-tab" id="idxTabFront">1 / 130</div>
+          <div class="flag-wrap" id="flagFront"></div>
+          <div class="hint">點擊卡片翻面 · Tap to flip</div>
+        </div>
+        <div class="face back">
+          <div class="region-tab" id="regionTabBack">ASIA</div>
+          <div class="idx-tab" id="idxTabBack">1 / 130</div>
+          <div class="flag-small" id="flagBack"></div>
+          <div class="zh-name" id="zhName">台灣</div>
+          <div class="en-name-row">
+            <div class="en-name" id="enName">Taiwan</div>
+            <button class="card-speak-btn" id="speakBtn" type="button" title="播放英文發音 Play pronunciation" aria-label="播放英文發音">🔊</button>
+          </div>
+          <div class="capital-row">
+            <div class="capital-main">
+              <span class="capital-label">首都 Capital</span>
+              <span class="capital-name" id="capitalName">台北 Taipei</span>
+            </div>
+            <div class="capital-note hidden" id="capitalNote"></div>
+          </div>
+          <div class="code" id="codeName">TW</div>
+          <div class="stamp-mark" id="stampMark">已學習<br>LEARNED</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="ctrl-btn" id="prevBtn">←</button>
+      <button class="mark-btn" id="markBtn">標記已學習 Mark learned</button>
+      <button class="ctrl-btn" id="nextBtn">→</button>
+    </div>
+    <button class="shuffle-btn" id="shuffleBtn">⟲ 隨機排序 SHUFFLE DECK</button>
+  </div>
+
+  <!-- QUIZ + REVIEW MODE (multiple-choice quiz, drawn from the spaced-repetition due queue) -->
+  <div id="reviewView" class="hidden">
+    <div class="lang-toggle" id="quizLangToggle">
+      <button class="active" data-lang="en" type="button">問英文 Ask English</button>
+      <button data-lang="zh" type="button">問中文 Ask Chinese</button>
+    </div>
+    <div class="review-stats" id="reviewStats">待複習：0 張</div>
+    <div class="stage" style="margin-bottom:14px;">
+      <div class="face front" style="position:relative; border-radius:18px; aspect-ratio:3/4; display:flex; box-shadow:0 18px 40px rgba(0,0,0,0.35);">
+        <div class="region-tab" id="quizRegionTab">ASIA</div>
+        <div class="idx-tab" id="reviewQueueTab">0 待複習</div>
+        <div class="flag-wrap" id="quizFlag"></div>
+        <div class="hint" id="quizPrompt">這面國旗是哪一國？</div>
+      </div>
+    </div>
+    <div class="quiz-panel" id="quizOptions"></div>
+    <div class="quiz-score" id="quizScore">得分 Score: 0 / 0</div>
+    <div class="review-empty hidden" id="reviewEmpty">🎉 這個區域目前沒有待複習的卡片了。<br>All caught up for this region — check back later.</div>
+  </div>
+
+<script>
+/* ---------------- DATA ---------------- */
+const COUNTRIES = [
+ // Asia
+ {code:'TW',en:'Taiwan',zh:'台灣',region:'Asia',flag:'🇹🇼',capitalEn:'Taipei',capitalZh:'台北'},
+ {code:'CN',en:'China',zh:'中國',region:'Asia',flag:'🇨🇳',capitalEn:'Beijing',capitalZh:'北京'},
+ {code:'JP',en:'Japan',zh:'日本',region:'Asia',flag:'🇯🇵',capitalEn:'Tokyo',capitalZh:'東京'},
+ {code:'KR',en:'South Korea',zh:'南韓',region:'Asia',flag:'🇰🇷',capitalEn:'Seoul',capitalZh:'首爾'},
+ {code:'KP',en:'North Korea',zh:'北韓',region:'Asia',flag:'🇰🇵',capitalEn:'Pyongyang',capitalZh:'平壤'},
+ {code:'MN',en:'Mongolia',zh:'蒙古',region:'Asia',flag:'🇲🇳',capitalEn:'Ulaanbaatar',capitalZh:'烏蘭巴托'},
+ {code:'VN',en:'Vietnam',zh:'越南',region:'Asia',flag:'🇻🇳',capitalEn:'Hanoi',capitalZh:'河內'},
+ {code:'TH',en:'Thailand',zh:'泰國',region:'Asia',flag:'🇹🇭',capitalEn:'Bangkok',capitalZh:'曼谷'},
+ {code:'LA',en:'Laos',zh:'寮國',region:'Asia',flag:'🇱🇦',capitalEn:'Vientiane',capitalZh:'永珍'},
+ {code:'KH',en:'Cambodia',zh:'柬埔寨',region:'Asia',flag:'🇰🇭',capitalEn:'Phnom Penh',capitalZh:'金邊'},
+ {code:'MM',en:'Myanmar',zh:'緬甸',region:'Asia',flag:'🇲🇲',capitalEn:'Naypyidaw',capitalZh:'內比都'},
+ {code:'MY',en:'Malaysia',zh:'馬來西亞',region:'Asia',flag:'🇲🇾',capitalEn:'Kuala Lumpur',capitalZh:'吉隆坡'},
+ {code:'SG',en:'Singapore',zh:'新加坡',region:'Asia',flag:'🇸🇬',capitalEn:'Singapore',capitalZh:'新加坡'},
+ {code:'ID',en:'Indonesia',zh:'印尼',region:'Asia',flag:'🇮🇩',capitalEn:'Jakarta',capitalZh:'雅加達'},
+ {code:'PH',en:'Philippines',zh:'菲律賓',region:'Asia',flag:'🇵🇭',capitalEn:'Manila',capitalZh:'馬尼拉'},
+ {code:'BN',en:'Brunei',zh:'汶萊',region:'Asia',flag:'🇧🇳',capitalEn:'Bandar Seri Begawan',capitalZh:'斯里巴加灣市'},
+ {code:'TL',en:'Timor-Leste',zh:'東帝汶',region:'Asia',flag:'🇹🇱',capitalEn:'Dili',capitalZh:'帝力'},
+ {code:'IN',en:'India',zh:'印度',region:'Asia',flag:'🇮🇳',capitalEn:'New Delhi',capitalZh:'新德里'},
+ {code:'PK',en:'Pakistan',zh:'巴基斯坦',region:'Asia',flag:'🇵🇰',capitalEn:'Islamabad',capitalZh:'伊斯蘭馬巴德'},
+ {code:'BD',en:'Bangladesh',zh:'孟加拉',region:'Asia',flag:'🇧🇩',capitalEn:'Dhaka',capitalZh:'達卡'},
+ {code:'LK',en:'Sri Lanka',zh:'斯里蘭卡',region:'Asia',flag:'🇱🇰',capitalEn:'Colombo',capitalZh:'可倫坡',capitalNote:'通稱首都;官方行政首都為科特 Commonly cited; the official administrative capital is Sri Jayawardenepura Kotte'},
+ {code:'NP',en:'Nepal',zh:'尼泊爾',region:'Asia',flag:'🇳🇵',capitalEn:'Kathmandu',capitalZh:'加德滿都'},
+ {code:'BT',en:'Bhutan',zh:'不丹',region:'Asia',flag:'🇧🇹',capitalEn:'Thimphu',capitalZh:'辛布'},
+ {code:'MV',en:'Maldives',zh:'馬爾地夫',region:'Asia',flag:'🇲🇻',capitalEn:'Malé',capitalZh:'馬列'},
+ {code:'KZ',en:'Kazakhstan',zh:'哈薩克',region:'Asia',flag:'🇰🇿',capitalEn:'Astana',capitalZh:'阿斯塔納'},
+ {code:'UZ',en:'Uzbekistan',zh:'烏茲別克',region:'Asia',flag:'🇺🇿',capitalEn:'Tashkent',capitalZh:'塔什干'},
+ {code:'TM',en:'Turkmenistan',zh:'土庫曼',region:'Asia',flag:'🇹🇲',capitalEn:'Ashgabat',capitalZh:'阿什哈巴德'},
+ {code:'KG',en:'Kyrgyzstan',zh:'吉爾吉斯',region:'Asia',flag:'🇰🇬',capitalEn:'Bishkek',capitalZh:'比什凱克'},
+ {code:'TJ',en:'Tajikistan',zh:'塔吉克',region:'Asia',flag:'🇹🇯',capitalEn:'Dushanbe',capitalZh:'杜尚別'},
+ {code:'AF',en:'Afghanistan',zh:'阿富汗',region:'Asia',flag:'🇦🇫',capitalEn:'Kabul',capitalZh:'喀布爾'},
+ // Middle East
+ {code:'SA',en:'Saudi Arabia',zh:'沙烏地阿拉伯',region:'Middle East',flag:'🇸🇦',capitalEn:'Riyadh',capitalZh:'利雅德'},
+ {code:'AE',en:'United Arab Emirates',zh:'阿拉伯聯合大公國',region:'Middle East',flag:'🇦🇪',capitalEn:'Abu Dhabi',capitalZh:'阿布達比'},
+ {code:'QA',en:'Qatar',zh:'卡達',region:'Middle East',flag:'🇶🇦',capitalEn:'Doha',capitalZh:'杜哈'},
+ {code:'KW',en:'Kuwait',zh:'科威特',region:'Middle East',flag:'🇰🇼',capitalEn:'Kuwait City',capitalZh:'科威特市'},
+ {code:'BH',en:'Bahrain',zh:'巴林',region:'Middle East',flag:'🇧🇭',capitalEn:'Manama',capitalZh:'麥納瑪'},
+ {code:'OM',en:'Oman',zh:'阿曼',region:'Middle East',flag:'🇴🇲',capitalEn:'Muscat',capitalZh:'馬斯喀特'},
+ {code:'YE',en:'Yemen',zh:'葉門',region:'Middle East',flag:'🇾🇪',capitalEn:"Sana'a",capitalZh:'沙那',capitalNote:'內戰期間政府實際遷至亞丁 During the civil war the government relocated to Aden'},
+ {code:'IQ',en:'Iraq',zh:'伊拉克',region:'Middle East',flag:'🇮🇶',capitalEn:'Baghdad',capitalZh:'巴格達'},
+ {code:'IR',en:'Iran',zh:'伊朗',region:'Middle East',flag:'🇮🇷',capitalEn:'Tehran',capitalZh:'德黑蘭'},
+ {code:'IL',en:'Israel',zh:'以色列',region:'Middle East',flag:'🇮🇱',capitalEn:'Jerusalem',capitalZh:'耶路撒冷',capitalNote:'國際地位存在爭議 Internationally disputed status'},
+ {code:'PS',en:'Palestine',zh:'巴勒斯坦',region:'Middle East',flag:'🇵🇸',capitalEn:'Ramallah',capitalZh:'拉姆安拉',capitalNote:'巴勒斯坦宣稱耶路撒冷為首都;拉姆安拉為實際行政中心 Palestine claims Jerusalem as its capital; Ramallah is the de facto administrative center'},
+ {code:'JO',en:'Jordan',zh:'約旦',region:'Middle East',flag:'🇯🇴',capitalEn:'Amman',capitalZh:'安曼'},
+ {code:'LB',en:'Lebanon',zh:'黎巴嫩',region:'Middle East',flag:'🇱🇧',capitalEn:'Beirut',capitalZh:'貝魯特'},
+ {code:'SY',en:'Syria',zh:'敘利亞',region:'Middle East',flag:'🇸🇾',capitalEn:'Damascus',capitalZh:'大馬士革'},
+ {code:'TR',en:'Turkey',zh:'土耳其',region:'Middle East',flag:'🇹🇷',capitalEn:'Ankara',capitalZh:'安卡拉'},
+ {code:'CY',en:'Cyprus',zh:'賽普勒斯',region:'Middle East',flag:'🇨🇾',capitalEn:'Nicosia',capitalZh:'尼柯西亞'},
+ // Europe
+ {code:'IE',en:'Ireland',zh:'愛爾蘭',region:'Europe',flag:'🇮🇪',capitalEn:'Dublin',capitalZh:'都柏林'},
+ {code:'GB',en:'United Kingdom',zh:'英國',region:'Europe',flag:'🇬🇧',capitalEn:'London',capitalZh:'倫敦'},
+ {code:'FR',en:'France',zh:'法國',region:'Europe',flag:'🇫🇷',capitalEn:'Paris',capitalZh:'巴黎'},
+ {code:'DE',en:'Germany',zh:'德國',region:'Europe',flag:'🇩🇪',capitalEn:'Berlin',capitalZh:'柏林'},
+ {code:'IT',en:'Italy',zh:'義大利',region:'Europe',flag:'🇮🇹',capitalEn:'Rome',capitalZh:'羅馬'},
+ {code:'ES',en:'Spain',zh:'西班牙',region:'Europe',flag:'🇪🇸',capitalEn:'Madrid',capitalZh:'馬德里'},
+ {code:'PT',en:'Portugal',zh:'葡萄牙',region:'Europe',flag:'🇵🇹',capitalEn:'Lisbon',capitalZh:'里斯本'},
+ {code:'NL',en:'Netherlands',zh:'荷蘭',region:'Europe',flag:'🇳🇱',capitalEn:'Amsterdam',capitalZh:'阿姆斯特丹'},
+ {code:'BE',en:'Belgium',zh:'比利時',region:'Europe',flag:'🇧🇪',capitalEn:'Brussels',capitalZh:'布魯塞爾'},
+ {code:'LU',en:'Luxembourg',zh:'盧森堡',region:'Europe',flag:'🇱🇺',capitalEn:'Luxembourg',capitalZh:'盧森堡市'},
+ {code:'CH',en:'Switzerland',zh:'瑞士',region:'Europe',flag:'🇨🇭',capitalEn:'Bern',capitalZh:'伯恩'},
+ {code:'AT',en:'Austria',zh:'奧地利',region:'Europe',flag:'🇦🇹',capitalEn:'Vienna',capitalZh:'維也納'},
+ {code:'PL',en:'Poland',zh:'波蘭',region:'Europe',flag:'🇵🇱',capitalEn:'Warsaw',capitalZh:'華沙'},
+ {code:'CZ',en:'Czech Republic',zh:'捷克',region:'Europe',flag:'🇨🇿',capitalEn:'Prague',capitalZh:'布拉格'},
+ {code:'SK',en:'Slovakia',zh:'斯洛伐克',region:'Europe',flag:'🇸🇰',capitalEn:'Bratislava',capitalZh:'布拉提斯拉瓦'},
+ {code:'HU',en:'Hungary',zh:'匈牙利',region:'Europe',flag:'🇭🇺',capitalEn:'Budapest',capitalZh:'布達佩斯'},
+ {code:'RO',en:'Romania',zh:'羅馬尼亞',region:'Europe',flag:'🇷🇴',capitalEn:'Bucharest',capitalZh:'布加勒斯特'},
+ {code:'BG',en:'Bulgaria',zh:'保加利亞',region:'Europe',flag:'🇧🇬',capitalEn:'Sofia',capitalZh:'索菲亞'},
+ {code:'GR',en:'Greece',zh:'希臘',region:'Europe',flag:'🇬🇷',capitalEn:'Athens',capitalZh:'雅典'},
+ {code:'HR',en:'Croatia',zh:'克羅埃西亞',region:'Europe',flag:'🇭🇷',capitalEn:'Zagreb',capitalZh:'札格瑞布'},
+ {code:'SI',en:'Slovenia',zh:'斯洛維尼亞',region:'Europe',flag:'🇸🇮',capitalEn:'Ljubljana',capitalZh:'盧比安納'},
+ {code:'RS',en:'Serbia',zh:'塞爾維亞',region:'Europe',flag:'🇷🇸',capitalEn:'Belgrade',capitalZh:'貝爾格勒'},
+ {code:'BA',en:'Bosnia and Herzegovina',zh:'波士尼亞與赫塞哥維納',region:'Europe',flag:'🇧🇦',capitalEn:'Sarajevo',capitalZh:'塞拉耶佛'},
+ {code:'ME',en:'Montenegro',zh:'蒙特內哥羅',region:'Europe',flag:'🇲🇪',capitalEn:'Podgorica',capitalZh:'波德戈里察'},
+ {code:'MK',en:'North Macedonia',zh:'北馬其頓',region:'Europe',flag:'🇲🇰',capitalEn:'Skopje',capitalZh:'史高比耶'},
+ {code:'AL',en:'Albania',zh:'阿爾巴尼亞',region:'Europe',flag:'🇦🇱',capitalEn:'Tirana',capitalZh:'提拉那'},
+ {code:'UA',en:'Ukraine',zh:'烏克蘭',region:'Europe',flag:'🇺🇦',capitalEn:'Kyiv',capitalZh:'基輔'},
+ {code:'BY',en:'Belarus',zh:'白俄羅斯',region:'Europe',flag:'🇧🇾',capitalEn:'Minsk',capitalZh:'明斯克'},
+ {code:'MD',en:'Moldova',zh:'摩爾多瓦',region:'Europe',flag:'🇲🇩',capitalEn:'Chișinău',capitalZh:'基希涅夫'},
+ {code:'RU',en:'Russia',zh:'俄羅斯',region:'Europe',flag:'🇷🇺',capitalEn:'Moscow',capitalZh:'莫斯科'},
+ {code:'LT',en:'Lithuania',zh:'立陶宛',region:'Europe',flag:'🇱🇹',capitalEn:'Vilnius',capitalZh:'維爾紐斯'},
+ {code:'LV',en:'Latvia',zh:'拉脫維亞',region:'Europe',flag:'🇱🇻',capitalEn:'Riga',capitalZh:'里加'},
+ {code:'EE',en:'Estonia',zh:'愛沙尼亞',region:'Europe',flag:'🇪🇪',capitalEn:'Tallinn',capitalZh:'塔林'},
+ {code:'FI',en:'Finland',zh:'芬蘭',region:'Europe',flag:'🇫🇮',capitalEn:'Helsinki',capitalZh:'赫爾辛基'},
+ {code:'SE',en:'Sweden',zh:'瑞典',region:'Europe',flag:'🇸🇪',capitalEn:'Stockholm',capitalZh:'斯德哥爾摩'},
+ {code:'NO',en:'Norway',zh:'挪威',region:'Europe',flag:'🇳🇴',capitalEn:'Oslo',capitalZh:'奧斯陸'},
+ {code:'DK',en:'Denmark',zh:'丹麥',region:'Europe',flag:'🇩🇰',capitalEn:'Copenhagen',capitalZh:'哥本哈根'},
+ {code:'IS',en:'Iceland',zh:'冰島',region:'Europe',flag:'🇮🇸',capitalEn:'Reykjavik',capitalZh:'雷克雅維克'},
+ {code:'MT',en:'Malta',zh:'馬爾他',region:'Europe',flag:'🇲🇹',capitalEn:'Valletta',capitalZh:'瓦勒他'},
+ {code:'MC',en:'Monaco',zh:'摩納哥',region:'Europe',flag:'🇲🇨',capitalEn:'Monaco',capitalZh:'摩納哥市'},
+ {code:'SM',en:'San Marino',zh:'聖馬利諾',region:'Europe',flag:'🇸🇲',capitalEn:'San Marino',capitalZh:'聖馬利諾市'},
+ {code:'VA',en:'Vatican City',zh:'梵蒂岡',region:'Europe',flag:'🇻🇦',capitalEn:'Vatican City',capitalZh:'梵蒂岡城'},
+ {code:'AD',en:'Andorra',zh:'安道爾',region:'Europe',flag:'🇦🇩',capitalEn:'Andorra la Vella',capitalZh:'安道爾城'},
+ {code:'LI',en:'Liechtenstein',zh:'列支敦斯登',region:'Europe',flag:'🇱🇮',capitalEn:'Vaduz',capitalZh:'瓦都茲'},
+ // Africa
+ {code:'EG',en:'Egypt',zh:'埃及',region:'Africa',flag:'🇪🇬',capitalEn:'Cairo',capitalZh:'開羅'},
+ {code:'LY',en:'Libya',zh:'利比亞',region:'Africa',flag:'🇱🇾',capitalEn:'Tripoli',capitalZh:'的黎波里'},
+ {code:'TN',en:'Tunisia',zh:'突尼西亞',region:'Africa',flag:'🇹🇳',capitalEn:'Tunis',capitalZh:'突尼斯市'},
+ {code:'DZ',en:'Algeria',zh:'阿爾及利亞',region:'Africa',flag:'🇩🇿',capitalEn:'Algiers',capitalZh:'阿爾及爾'},
+ {code:'MA',en:'Morocco',zh:'摩洛哥',region:'Africa',flag:'🇲🇦',capitalEn:'Rabat',capitalZh:'拉巴特'},
+ {code:'SD',en:'Sudan',zh:'蘇丹',region:'Africa',flag:'🇸🇩',capitalEn:'Khartoum',capitalZh:'喀土穆'},
+ {code:'SS',en:'South Sudan',zh:'南蘇丹',region:'Africa',flag:'🇸🇸',capitalEn:'Juba',capitalZh:'朱巴'},
+ {code:'ET',en:'Ethiopia',zh:'衣索比亞',region:'Africa',flag:'🇪🇹',capitalEn:'Addis Ababa',capitalZh:'阿迪斯阿貝巴'},
+ {code:'KE',en:'Kenya',zh:'肯亞',region:'Africa',flag:'🇰🇪',capitalEn:'Nairobi',capitalZh:'奈洛比'},
+ {code:'TZ',en:'Tanzania',zh:'坦尚尼亞',region:'Africa',flag:'🇹🇿',capitalEn:'Dodoma',capitalZh:'多多馬',capitalNote:'官方首都;三蘭港為舊首都與最大城市 Official capital; Dar es Salaam is the former capital and largest city'},
+ {code:'UG',en:'Uganda',zh:'烏干達',region:'Africa',flag:'🇺🇬',capitalEn:'Kampala',capitalZh:'坎帕拉'},
+ {code:'RW',en:'Rwanda',zh:'盧安達',region:'Africa',flag:'🇷🇼',capitalEn:'Kigali',capitalZh:'吉佳利'},
+ {code:'NG',en:'Nigeria',zh:'奈及利亞',region:'Africa',flag:'🇳🇬',capitalEn:'Abuja',capitalZh:'阿布加'},
+ {code:'GH',en:'Ghana',zh:'迦納',region:'Africa',flag:'🇬🇭',capitalEn:'Accra',capitalZh:'阿克拉'},
+ {code:'SN',en:'Senegal',zh:'塞內加爾',region:'Africa',flag:'🇸🇳',capitalEn:'Dakar',capitalZh:'達喀爾'},
+ {code:'ML',en:'Mali',zh:'馬利',region:'Africa',flag:'🇲🇱',capitalEn:'Bamako',capitalZh:'巴馬科'},
+ {code:'CI',en:"Côte d'Ivoire",zh:'象牙海岸',region:'Africa',flag:'🇨🇮',capitalEn:'Yamoussoukro',capitalZh:'亞穆索克羅',capitalNote:'法定首都;實際政經中心在阿比尚 Legal capital; Abidjan is the actual political/economic center'},
+ {code:'CM',en:'Cameroon',zh:'喀麥隆',region:'Africa',flag:'🇨🇲',capitalEn:'Yaoundé',capitalZh:'雅恩德'},
+ {code:'ZA',en:'South Africa',zh:'南非',region:'Africa',flag:'🇿🇦',capitalEn:'Pretoria',capitalZh:'普利托利亞',capitalNote:'行政首都;南非另有立法首都開普敦與司法首都布隆泉 Administrative capital; South Africa also has Cape Town (legislative) and Bloemfontein (judicial)'},
+ {code:'ZW',en:'Zimbabwe',zh:'辛巴威',region:'Africa',flag:'🇿🇼',capitalEn:'Harare',capitalZh:'哈拉雷'},
+ {code:'ZM',en:'Zambia',zh:'尚比亞',region:'Africa',flag:'🇿🇲',capitalEn:'Lusaka',capitalZh:'路沙卡'},
+ {code:'MZ',en:'Mozambique',zh:'莫三比克',region:'Africa',flag:'🇲🇿',capitalEn:'Maputo',capitalZh:'馬布多'},
+ {code:'BW',en:'Botswana',zh:'波札那',region:'Africa',flag:'🇧🇼',capitalEn:'Gaborone',capitalZh:'嘉柏隆里'},
+ {code:'NA',en:'Namibia',zh:'納米比亞',region:'Africa',flag:'🇳🇦',capitalEn:'Windhoek',capitalZh:'溫荷克'},
+ {code:'AO',en:'Angola',zh:'安哥拉',region:'Africa',flag:'🇦🇴',capitalEn:'Luanda',capitalZh:'羅安達'},
+ {code:'CD',en:'DR Congo',zh:'剛果民主共和國',region:'Africa',flag:'🇨🇩',capitalEn:'Kinshasa',capitalZh:'金夏沙'},
+ {code:'CG',en:'Congo',zh:'剛果共和國',region:'Africa',flag:'🇨🇬',capitalEn:'Brazzaville',capitalZh:'布拉薩市'},
+ {code:'SO',en:'Somalia',zh:'索馬利亞',region:'Africa',flag:'🇸🇴',capitalEn:'Mogadishu',capitalZh:'摩加迪休'},
+ {code:'MG',en:'Madagascar',zh:'馬達加斯加',region:'Africa',flag:'🇲🇬',capitalEn:'Antananarivo',capitalZh:'安塔那那利佛'},
+ // North America
+ {code:'US',en:'United States',zh:'美國',region:'North America',flag:'🇺🇸',capitalEn:'Washington, D.C.',capitalZh:'華盛頓特區'},
+ {code:'CA',en:'Canada',zh:'加拿大',region:'North America',flag:'🇨🇦',capitalEn:'Ottawa',capitalZh:'渥太華'},
+ {code:'MX',en:'Mexico',zh:'墨西哥',region:'North America',flag:'🇲🇽',capitalEn:'Mexico City',capitalZh:'墨西哥市'},
+ {code:'CU',en:'Cuba',zh:'古巴',region:'North America',flag:'🇨🇺',capitalEn:'Havana',capitalZh:'哈瓦那'},
+ {code:'JM',en:'Jamaica',zh:'牙買加',region:'North America',flag:'🇯🇲',capitalEn:'Kingston',capitalZh:'京斯敦'},
+ {code:'HT',en:'Haiti',zh:'海地',region:'North America',flag:'🇭🇹',capitalEn:'Port-au-Prince',capitalZh:'太子港'},
+ {code:'DO',en:'Dominican Republic',zh:'多明尼加',region:'North America',flag:'🇩🇴',capitalEn:'Santo Domingo',capitalZh:'聖多明哥'},
+ {code:'BS',en:'Bahamas',zh:'巴哈馬',region:'North America',flag:'🇧🇸',capitalEn:'Nassau',capitalZh:'拿索'},
+ {code:'PA',en:'Panama',zh:'巴拿馬',region:'North America',flag:'🇵🇦',capitalEn:'Panama City',capitalZh:'巴拿馬市'},
+ {code:'CR',en:'Costa Rica',zh:'哥斯大黎加',region:'North America',flag:'🇨🇷',capitalEn:'San José',capitalZh:'聖荷西'},
+ {code:'GT',en:'Guatemala',zh:'瓜地馬拉',region:'North America',flag:'🇬🇹',capitalEn:'Guatemala City',capitalZh:'瓜地馬拉市'},
+ {code:'HN',en:'Honduras',zh:'宏都拉斯',region:'North America',flag:'🇭🇳',capitalEn:'Tegucigalpa',capitalZh:'德古斯加巴'},
+ {code:'NI',en:'Nicaragua',zh:'尼加拉瓜',region:'North America',flag:'🇳🇮',capitalEn:'Managua',capitalZh:'馬拿瓜'},
+ {code:'SV',en:'El Salvador',zh:'薩爾瓦多',region:'North America',flag:'🇸🇻',capitalEn:'San Salvador',capitalZh:'聖薩爾瓦多'},
+ {code:'BZ',en:'Belize',zh:'貝里斯',region:'North America',flag:'🇧🇿',capitalEn:'Belmopan',capitalZh:'貝爾墨潘'},
+ {code:'TT',en:'Trinidad and Tobago',zh:'千里達及托巴哥',region:'North America',flag:'🇹🇹',capitalEn:'Port of Spain',capitalZh:'西班牙港'},
+ // South America
+ {code:'BR',en:'Brazil',zh:'巴西',region:'South America',flag:'🇧🇷',capitalEn:'Brasília',capitalZh:'巴西利亞'},
+ {code:'AR',en:'Argentina',zh:'阿根廷',region:'South America',flag:'🇦🇷',capitalEn:'Buenos Aires',capitalZh:'布宜諾斯艾利斯'},
+ {code:'CL',en:'Chile',zh:'智利',region:'South America',flag:'🇨🇱',capitalEn:'Santiago',capitalZh:'聖地牙哥'},
+ {code:'PE',en:'Peru',zh:'秘魯',region:'South America',flag:'🇵🇪',capitalEn:'Lima',capitalZh:'利馬'},
+ {code:'CO',en:'Colombia',zh:'哥倫比亞',region:'South America',flag:'🇨🇴',capitalEn:'Bogotá',capitalZh:'波哥大'},
+ {code:'VE',en:'Venezuela',zh:'委內瑞拉',region:'South America',flag:'🇻🇪',capitalEn:'Caracas',capitalZh:'卡拉卡斯'},
+ {code:'EC',en:'Ecuador',zh:'厄瓜多',region:'South America',flag:'🇪🇨',capitalEn:'Quito',capitalZh:'基多'},
+ {code:'BO',en:'Bolivia',zh:'玻利維亞',region:'South America',flag:'🇧🇴',capitalEn:'Sucre',capitalZh:'蘇克雷',capitalNote:'憲法首都;實際政府所在地為拉巴斯 Constitutional capital; the seat of government is La Paz'},
+ {code:'PY',en:'Paraguay',zh:'巴拉圭',region:'South America',flag:'🇵🇾',capitalEn:'Asunción',capitalZh:'亞松森'},
+ {code:'UY',en:'Uruguay',zh:'烏拉圭',region:'South America',flag:'🇺🇾',capitalEn:'Montevideo',capitalZh:'蒙特維多'},
+ {code:'GY',en:'Guyana',zh:'蓋亞那',region:'South America',flag:'🇬🇾',capitalEn:'Georgetown',capitalZh:'喬治城'},
+ {code:'SR',en:'Suriname',zh:'蘇利南',region:'South America',flag:'🇸🇷',capitalEn:'Paramaribo',capitalZh:'巴拉馬利波'},
+ // Oceania
+ {code:'AU',en:'Australia',zh:'澳洲',region:'Oceania',flag:'🇦🇺',capitalEn:'Canberra',capitalZh:'坎培拉'},
+ {code:'NZ',en:'New Zealand',zh:'紐西蘭',region:'Oceania',flag:'🇳🇿',capitalEn:'Wellington',capitalZh:'威靈頓'},
+ {code:'FJ',en:'Fiji',zh:'斐濟',region:'Oceania',flag:'🇫🇯',capitalEn:'Suva',capitalZh:'蘇瓦'},
+ {code:'PG',en:'Papua New Guinea',zh:'巴布亞紐幾內亞',region:'Oceania',flag:'🇵🇬',capitalEn:'Port Moresby',capitalZh:'摩士比港'},
+ {code:'WS',en:'Samoa',zh:'薩摩亞',region:'Oceania',flag:'🇼🇸',capitalEn:'Apia',capitalZh:'阿庇亞'},
+ {code:'TO',en:'Tonga',zh:'東加',region:'Oceania',flag:'🇹🇴',capitalEn:"Nuku'alofa",capitalZh:'努瓜婁發'},
+ {code:'VU',en:'Vanuatu',zh:'萬那杜',region:'Oceania',flag:'🇻🇺',capitalEn:'Port Vila',capitalZh:'維拉港'},
+ {code:'SB',en:'Solomon Islands',zh:'索羅門群島',region:'Oceania',flag:'🇸🇧',capitalEn:'Honiara',capitalZh:'荷尼阿拉'},
+];
+
+const REGIONS = ['All','Asia','Middle East','Europe','Africa','North America','South America','Oceania'];
+const REGION_LABEL_ZH = {
+  'All':'全部','Asia':'亞洲','Middle East':'中東','Europe':'歐洲','Africa':'非洲',
+  'North America':'北美洲','South America':'南美洲','Oceania':'大洋洲'
+};
+
+/* ---------------- STATE ---------------- */
+let deck = [...COUNTRIES];
+let currentRegion = 'All';
+let currentIndex = 0;
+let learned = new Set();
+let mode = 'browse';
+let quizLang = 'en';
+let quizScore = {correct:0, total:0};
+
+/* ---------------- SPEECH (English pronunciation, Irish accent) ---------------- */
+const SpeechFeature = (() => {
+  const synth = window.speechSynthesis || null;
+  let voice = null;
+
+  let storedPref = null;
+  try{ storedPref = localStorage.getItem('flagsAudioEnabled'); }catch(e){ /* storage unavailable */ }
+  let enabled = storedPref === null ? true : storedPref === 'true';
+
+  function pickVoice(){
+    if(!synth) return null;
+    const voices = synth.getVoices();
+    if(!voices.length) return null;
+    return voices.find(v => v.lang && v.lang.toLowerCase() === 'en-ie')
+      || voices.find(v => /irish|moira|ireland/i.test(v.name))
+      || voices.find(v => v.lang && v.lang.toLowerCase() === 'en-gb')
+      || voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en'))
+      || voices[0];
+  }
+
+  function refreshVoice(){
+    voice = pickVoice();
+    updateUI();
+  }
+
+  function updateUI(){
+    const toggleBtn = document.getElementById('audioToggle');
+    const labelEl = document.getElementById('audioLabelText');
+    const noteEl = document.getElementById('audioVoiceNote');
+    if(toggleBtn){
+      toggleBtn.classList.toggle('on', enabled);
+      toggleBtn.setAttribute('aria-pressed', String(enabled));
+      toggleBtn.disabled = !synth;
+    }
+    if(labelEl){
+      labelEl.textContent = !synth
+        ? '語音朗讀 Pronunciation：不支援'
+        : (enabled ? '語音朗讀 Pronunciation：開 ON' : '語音朗讀 Pronunciation：關 OFF');
+    }
+    if(noteEl){
+      if(!synth){
+        noteEl.textContent = '（此瀏覽器不支援語音功能）';
+      } else if(voice && /en-ie/i.test(voice.lang) || (voice && /irish|moira|ireland/i.test(voice.name))){
+        noteEl.textContent = `（${voice.name}・愛爾蘭腔 Irish accent）`;
+      } else if(voice){
+        noteEl.textContent = `（${voice.name}・近似腔調，此裝置未偵測到愛爾蘭語音）`;
+      } else {
+        noteEl.textContent = '語音載入中…';
+      }
+    }
+    const speakBtn = document.getElementById('speakBtn');
+    if(speakBtn){ speakBtn.disabled = !synth || !enabled; }
+  }
+
+  if(synth){
+    refreshVoice();
+    synth.onvoiceschanged = refreshVoice;
+  }
+
+  function speak(text){
+    if(!enabled || !synth || !text) return;
+    synth.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'en-IE';
+    if(voice) utter.voice = voice;
+    utter.rate = 0.92;
+    utter.pitch = 1;
+    synth.speak(utter);
+  }
+
+  function toggle(){
+    if(!synth) return;
+    enabled = !enabled;
+    try{ localStorage.setItem('flagsAudioEnabled', String(enabled)); }catch(e){ /* storage unavailable */ }
+    updateUI();
+  }
+
+  function isEnabled(){ return enabled; }
+  function supported(){ return !!synth; }
+
+  return { speak, toggle, isEnabled, supported, updateUI };
+})();
+
+/* ---------------- PROGRESS STORE (SRS state: local + optional Supabase sync) ---------------- */
+const ProgressStore = (() => {
+  const LS_STATE_KEY = 'flagsSRS_v1';
+  const LS_CFG_KEY = 'flagsSyncCfg_v1';
+
+  let state = {};
+  let cfg = { url:'', anonKey:'', syncCode:'' };
+
+  function loadLocal(){
+    try{ state = JSON.parse(localStorage.getItem(LS_STATE_KEY) || '{}'); }catch(e){ state = {}; }
+  }
+  function saveLocal(){
+    try{ localStorage.setItem(LS_STATE_KEY, JSON.stringify(state)); }catch(e){ /* storage unavailable */ }
+  }
+  function loadCfg(){
+    try{ Object.assign(cfg, JSON.parse(localStorage.getItem(LS_CFG_KEY) || '{}')); }catch(e){ /* storage unavailable */ }
+  }
+  function saveCfg(){
+    try{ localStorage.setItem(LS_CFG_KEY, JSON.stringify(cfg)); }catch(e){ /* storage unavailable */ }
+  }
+
+  function isCloudConfigured(){
+    return Boolean(cfg.url && cfg.anonKey && cfg.syncCode);
+  }
+
+  function defaultCard(){
+    return { ease:2.5, interval:0, reps:0, due:new Date().toISOString(), correct:0, wrong:0, lastReviewed:null };
+  }
+
+  function get(code){
+    return state[code] ? { ...defaultCard(), ...state[code] } : defaultCard();
+  }
+
+  async function set(code, card){
+    state[code] = card;
+    saveLocal();
+    if(isCloudConfigured()){
+      try{ await pushToCloud(code, card); }
+      catch(e){ console.warn('flags SRS: cloud sync push failed', e); }
+    }
+  }
+
+  function restUrl(path){
+    return `${cfg.url.replace(/\/+$/,'')}/rest/v1/${path}`;
+  }
+
+  async function pushToCloud(code, card){
+    const res = await fetch(restUrl('flashcard_progress'), {
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'apikey': cfg.anonKey,
+        'Authorization': `Bearer ${cfg.anonKey}`,
+        'Prefer':'resolution=merge-duplicates,return=minimal',
+      },
+      body: JSON.stringify([{
+        sync_code: cfg.syncCode,
+        card_code: code,
+        ease: card.ease,
+        interval_days: card.interval,
+        reps: card.reps,
+        due_at: card.due,
+        correct_count: card.correct,
+        wrong_count: card.wrong,
+        last_reviewed_at: card.lastReviewed,
+        updated_at: new Date().toISOString(),
+      }]),
+    });
+    if(!res.ok) throw new Error(`push failed: ${res.status}`);
+  }
+
+  async function pullFromCloud(){
+    if(!isCloudConfigured()) return false;
+    const res = await fetch(
+      restUrl(`flashcard_progress?sync_code=eq.${encodeURIComponent(cfg.syncCode)}`),
+      { headers:{ 'apikey': cfg.anonKey, 'Authorization': `Bearer ${cfg.anonKey}` } }
+    );
+    if(!res.ok) throw new Error(`pull failed: ${res.status}`);
+    const rows = await res.json();
+    rows.forEach(r => {
+      state[r.card_code] = {
+        ease: r.ease, interval: r.interval_days, reps: r.reps, due: r.due_at,
+        correct: r.correct_count, wrong: r.wrong_count, lastReviewed: r.last_reviewed_at,
+      };
+    });
+    saveLocal();
+    return true;
+  }
+
+  loadCfg();
+  loadLocal();
+
+  return { get, set, defaultCard, isCloudConfigured, saveCfg, pullFromCloud, cfg };
+})();
+
+/* ---------------- SPACED REPETITION SCHEDULING (simplified SM-2) ---------------- */
+function scheduleCard(card, rating){
+  const now = new Date();
+  const c = { ...card };
+  if(rating === 'again'){
+    c.reps = 0;
+    c.ease = Math.max(1.3, c.ease - 0.2);
+    c.interval = 0;
+    c.wrong += 1;
+    c.due = now.toISOString();
+  } else {
+    c.reps += 1;
+    if(rating === 'hard'){
+      c.ease = Math.max(1.3, c.ease - 0.15);
+      c.interval = c.reps <= 1 ? 1 : Math.max(1, Math.round(c.interval * 1.2));
+    } else if(rating === 'good'){
+      c.interval = c.reps === 1 ? 1 : c.reps === 2 ? 6 : Math.round(c.interval * c.ease);
+    } else if(rating === 'easy'){
+      c.ease = c.ease + 0.15;
+      c.interval = Math.round((c.reps === 1 ? 4 : Math.max(c.interval, 1) * c.ease) * 1.3);
+    }
+    c.correct += 1;
+    c.due = new Date(now.getTime() + c.interval * 86400000).toISOString();
+  }
+  c.lastReviewed = now.toISOString();
+  return c;
+}
+
+function shuffle(arr){
+  const a = [...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function getFilteredDeck(){
+  return currentRegion === 'All' ? COUNTRIES : COUNTRIES.filter(c => c.region === currentRegion);
+}
+
+/* ---------------- RENDER: chips ---------------- */
+function renderChips(){
+  const wrap = document.getElementById('regionChips');
+  wrap.innerHTML = '';
+  REGIONS.forEach(r => {
+    const btn = document.createElement('button');
+    btn.className = 'chip' + (r === currentRegion ? ' active' : '');
+    btn.textContent = `${REGION_LABEL_ZH[r]} ${r}`;
+    btn.onclick = () => {
+      currentRegion = r;
+      deck = getFilteredDeck();
+      currentIndex = 0;
+      renderChips();
+      renderCard();
+      if(mode === 'review') buildReviewQueue();
+    };
+    wrap.appendChild(btn);
+  });
+}
+
+/* ---------------- RENDER: browse card ---------------- */
+function renderCard(){
+  if(deck.length === 0) deck = getFilteredDeck();
+  const c = deck[currentIndex];
+  const total = deck.length;
+
+  document.getElementById('regionTabFront').textContent = c.region.toUpperCase();
+  document.getElementById('regionTabBack').textContent = c.region.toUpperCase();
+  document.getElementById('idxTabFront').textContent = `${currentIndex+1} / ${total}`;
+  document.getElementById('idxTabBack').textContent = `${currentIndex+1} / ${total}`;
+
+  document.getElementById('flagFront').innerHTML = c.flag;
+  document.getElementById('flagBack').innerHTML = c.flag;
+  document.getElementById('zhName').textContent = c.zh;
+  document.getElementById('enName').textContent = c.en;
+  document.getElementById('codeName').textContent = c.code;
+  document.getElementById('capitalName').textContent = `${c.capitalZh} ${c.capitalEn}`;
+  const noteEl = document.getElementById('capitalNote');
+  noteEl.textContent = c.capitalNote || '';
+  noteEl.classList.toggle('hidden', !c.capitalNote);
+
+  document.getElementById('flashcard').classList.remove('flipped');
+
+  const markBtn = document.getElementById('markBtn');
+  const isLearned = learned.has(c.code);
+  markBtn.textContent = isLearned ? '✓ 已學習 Learned' : '標記已學習 Mark learned';
+  markBtn.classList.toggle('done', isLearned);
+  document.getElementById('stampMark').classList.toggle('show', isLearned);
+
+  updateStampCount();
+}
+
+function updateStampCount(){
+  document.getElementById('stampCountLabel').textContent = `${learned.size} / ${COUNTRIES.length} 蓋章`;
+}
+
+/* ---------------- INTERACTIONS: browse ---------------- */
+document.getElementById('flashcard').addEventListener('click', () => {
+  const card = document.getElementById('flashcard');
+  const flippingToBack = !card.classList.contains('flipped');
+  card.classList.toggle('flipped');
+  if(flippingToBack){
+    const c = deck[currentIndex];
+    SpeechFeature.speak(c.en);
+  }
+});
+
+document.getElementById('speakBtn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const c = deck[currentIndex];
+  SpeechFeature.speak(c.en);
+});
+
+document.getElementById('nextBtn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  currentIndex = (currentIndex + 1) % deck.length;
+  renderCard();
+});
+document.getElementById('prevBtn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  currentIndex = (currentIndex - 1 + deck.length) % deck.length;
+  renderCard();
+});
+document.getElementById('markBtn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const c = deck[currentIndex];
+  if(learned.has(c.code)) learned.delete(c.code);
+  else learned.add(c.code);
+  renderCard();
+});
+document.getElementById('shuffleBtn').addEventListener('click', () => {
+  deck = shuffle(deck);
+  currentIndex = 0;
+  renderCard();
+});
+
+/* ---------------- AUDIO TOGGLE ---------------- */
+document.getElementById('audioToggle').addEventListener('click', () => {
+  SpeechFeature.toggle();
+});
+
+/* ---------------- MODE SWITCH ---------------- */
+document.getElementById('modeSwitch').addEventListener('click', (e) => {
+  const btn = e.target.closest('button');
+  if(!btn) return;
+  mode = btn.dataset.mode;
+  document.querySelectorAll('#modeSwitch button').forEach(b => b.classList.toggle('active', b === btn));
+  document.getElementById('browseView').classList.toggle('hidden', mode !== 'browse');
+  document.getElementById('reviewView').classList.toggle('hidden', mode !== 'review');
+  if(mode === 'review') buildReviewQueue();
+});
+
+/* ---------------- QUIZ + REVIEW MODE (multiple-choice quiz, SRS-scheduled) ---------------- */
+let reviewQueue = [];
+let reviewCurrent = null; // { country, srs }
+
+document.getElementById('quizLangToggle').addEventListener('click', (e) => {
+  const btn = e.target.closest('button');
+  if(!btn) return;
+  quizLang = btn.dataset.lang;
+  document.querySelectorAll('#quizLangToggle button').forEach(b => b.classList.toggle('active', b === btn));
+  renderCurrentReviewCard();
+});
+
+function buildReviewQueue(){
+  const pool = getFilteredDeck();
+  const now = Date.now();
+  reviewQueue = pool
+    .map(country => ({ country, srs: ProgressStore.get(country.code) }))
+    .filter(x => new Date(x.srs.due).getTime() <= now)
+    .sort((a, b) => new Date(a.srs.due) - new Date(b.srs.due));
+  newReviewQuestion();
+}
+
+function renderReviewStats(){
+  const dueCount = reviewQueue.length;
+  const newCount = reviewQueue.filter(x => x.srs.reps === 0).length;
+  document.getElementById('reviewStats').textContent =
+    `待複習：${dueCount} 張（含 ${newCount} 張新卡） Due: ${dueCount} (${newCount} new)`;
+}
+
+function newReviewQuestion(){
+  const stageEl = document.querySelector('#reviewView .stage');
+  const emptyEl = document.getElementById('reviewEmpty');
+  renderReviewStats();
+
+  if(reviewQueue.length === 0){
+    reviewCurrent = null;
+    stageEl.classList.add('hidden');
+    document.getElementById('quizOptions').innerHTML = '';
+    document.getElementById('quizScore').classList.add('hidden');
+    emptyEl.classList.remove('hidden');
+    return;
+  }
+  stageEl.classList.remove('hidden');
+  document.getElementById('quizScore').classList.remove('hidden');
+  emptyEl.classList.add('hidden');
+
+  reviewCurrent = reviewQueue[0];
+  renderCurrentReviewCard();
+}
+
+function renderCurrentReviewCard(){
+  if(!reviewCurrent) return;
+  const answer = reviewCurrent.country;
+  const pool = getFilteredDeck();
+  if(pool.length < 4) return;
+
+  let distractors = shuffle(pool.filter(c => c.code !== answer.code)).slice(0,3);
+  let options = shuffle([answer, ...distractors]);
+
+  document.getElementById('quizFlag').innerHTML = answer.flag;
+  document.getElementById('quizRegionTab').textContent = answer.region.toUpperCase();
+  document.getElementById('reviewQueueTab').textContent = `${reviewQueue.length} 待複習`;
+  document.getElementById('quizPrompt').textContent = quizLang === 'en'
+    ? '這面國旗的英文名稱是？ Which country is this?'
+    : '這面國旗的中文名稱是？';
+
+  const optWrap = document.getElementById('quizOptions');
+  optWrap.innerHTML = '';
+  options.forEach(opt => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'quiz-option';
+    b.textContent = quizLang === 'en' ? opt.en : opt.zh;
+    b.addEventListener('click', () => handleReviewAnswer(opt, answer, b));
+    optWrap.appendChild(b);
+  });
+}
+
+async function handleReviewAnswer(chosen, answer, btnEl){
+  const allBtns = document.querySelectorAll('#quizOptions .quiz-option');
+  allBtns.forEach(b => b.disabled = true);
+
+  quizScore.total++;
+  const isCorrect = chosen.code === answer.code;
+  if(isCorrect){
+    quizScore.correct++;
+    btnEl.classList.add('correct');
+    learned.add(answer.code);
+    updateStampCount();
+  } else {
+    btnEl.classList.add('wrong');
+    allBtns.forEach(b => {
+      if(b.textContent === (quizLang === 'en' ? answer.en : answer.zh)) b.classList.add('correct');
+    });
+  }
+  document.getElementById('quizScore').textContent = `得分 Score: ${quizScore.correct} / ${quizScore.total}`;
+  SpeechFeature.speak(answer.en);
+
+  const updated = scheduleCard(reviewCurrent.srs, isCorrect ? 'good' : 'again');
+  await ProgressStore.set(answer.code, updated);
+
+  reviewQueue.shift();
+  if(!isCorrect){
+    const insertAt = Math.min(reviewQueue.length, 3);
+    reviewQueue.splice(insertAt, 0, { country: answer, srs: updated });
+  }
+
+  setTimeout(newReviewQuestion, 1100);
+}
+
+/* ---------------- CLOUD SYNC PANEL ---------------- */
+function refreshSyncStatus(){
+  const note = document.getElementById('syncStatusNote');
+  note.textContent = ProgressStore.isCloudConfigured()
+    ? `☁️ 已連接雲端同步（同步碼：${ProgressStore.cfg.syncCode}）`
+    : '尚未連接雲端同步（僅存本機瀏覽器）';
+}
+
+document.getElementById('syncSettingsBtn').addEventListener('click', () => {
+  document.getElementById('syncPanel').classList.toggle('hidden');
+});
+
+document.getElementById('syncSaveBtn').addEventListener('click', async () => {
+  const url = document.getElementById('supabaseUrlInput').value.trim();
+  const key = document.getElementById('supabaseKeyInput').value.trim();
+  const code = document.getElementById('syncCodeInput').value.trim();
+  if(!url || !key || !code){
+    alert('請完整填寫 Supabase URL、anon key 與同步碼。');
+    return;
+  }
+  ProgressStore.cfg.url = url;
+  ProgressStore.cfg.anonKey = key;
+  ProgressStore.cfg.syncCode = code;
+  ProgressStore.saveCfg();
+  refreshSyncStatus();
+  try{
+    await ProgressStore.pullFromCloud();
+    alert('已連線並抓取雲端複習進度！');
+  }catch(e){
+    alert('連線失敗，請確認 Supabase URL / anon key 是否正確，以及資料表是否已建立（見 README）。');
+  }
+  if(mode === 'review') buildReviewQueue();
+});
+
+document.getElementById('syncDisconnectBtn').addEventListener('click', () => {
+  ProgressStore.cfg.url = '';
+  ProgressStore.cfg.anonKey = '';
+  ProgressStore.cfg.syncCode = '';
+  ProgressStore.saveCfg();
+  refreshSyncStatus();
+});
+
+/* ---------------- INIT ---------------- */
+deck = getFilteredDeck();
+renderChips();
+renderCard();
+SpeechFeature.updateUI();
+
+document.getElementById('supabaseUrlInput').value = ProgressStore.cfg.url || '';
+document.getElementById('supabaseKeyInput').value = ProgressStore.cfg.anonKey || '';
+document.getElementById('syncCodeInput').value = ProgressStore.cfg.syncCode || '';
+refreshSyncStatus();
+if(ProgressStore.isCloudConfigured()){
+  ProgressStore.pullFromCloud().catch((e) => console.warn('flags SRS: initial cloud pull failed', e));
+}
+</script>
+</body>
+</html>
